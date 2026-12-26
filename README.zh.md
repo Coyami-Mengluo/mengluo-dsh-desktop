@@ -108,7 +108,7 @@ npmmirror 是第三方服务，可能存在同步延迟，**不保证一定提�
 
 ## 从源码构建
 
-使用 **Windows x64 和 Node.js 24.19.0**，无需下载官方 Harness 源码，也不依赖 pnpm workspace。
+使用 **Windows x64 和 Node.js 24.24.0**，无需下载官方 Harness 源码，也不依赖 pnpm workspace。
 
 ```powershell
 npm.cmd ci --ignore-scripts

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, it } from 'node:test'
@@ -274,6 +274,42 @@ describe('native Harness update manager', () => {
     await harness.manager.dispose()
   })
 
+  it('uses the newer installer Node for both the worker and npm without modifying the old slot', async t => {
+    let received
+    const harness = fixture({
+      installerNodeVersion: '24.24.0',
+      runUpdate: async options => { received = options },
+    })
+    t.after(() => harness.manager.dispose())
+    const previous = structuredClone(harness.manager.currentRuntime)
+    assert.equal(harness.manager.prepareRelease({ version: '0.3.0-rc.5' }), true)
+    await harness.manager.installPromise
+
+    assert.equal(received.executable, 'installer/node.exe')
+    assert.equal(received.npm.source, 'installer')
+    assert.equal(received.npm.nodePath, received.executable)
+    assert.equal(received.npm.nodeVersion, '24.24.0')
+    assert.equal(received.currentNodeVersion, received.npm.nodeVersion)
+    assert.equal(received.currentNodeLicensePath, 'installer/LICENSE')
+    assert.equal(harness.manager.state.pendingVersion, '0.3.0-rc.5')
+    assert.deepEqual(harness.manager.currentRuntime, previous)
+  })
+
+  it('keeps a newer managed Node when the installer is older', async t => {
+    let received
+    const harness = fixture({
+      installerNodeVersion: '24.9.0',
+      runUpdate: async options => { received = options },
+    })
+    t.after(() => harness.manager.dispose())
+    await harness.manager.checkForUpdates({ manual: false })
+    await harness.manager.installPromise
+    assert.equal(received.executable, harness.manager.currentRuntime.nodePath)
+    assert.equal(received.npm.source, 'current-runtime')
+    assert.equal(received.npm.nodeVersion, '24.19.0')
+    assert.equal(received.currentNodeLicensePath, harness.manager.currentRuntime.nodeLicensePath)
+  })
+
   it('passes the Windows system proxy only to npm update preparation', async () => {
     let received
     const harness = fixture({
@@ -472,6 +508,22 @@ describe('native Harness update manager', () => {
     assert.ok(notificationIndex > completeIndex)
     await harness.manager.dispose()
     assert.deepEqual(timeline.at(-1), ['dispose'])
+  })
+
+  it('reports an engine mismatch without displaying npm output or scheduling a switch', async t => {
+    const harness = fixture({
+      runUpdate: async () => { throw Object.assign(new Error('private npm output'), { npmCode: 'EBADENGINE' }) },
+    })
+    t.after(() => harness.manager.dispose())
+    await harness.manager.checkForUpdates({ manual: true })
+    await harness.manager.installPromise
+    const state = harness.manager.getSettingsState()
+    assert.equal(state.status, 'error')
+    assert.match(state.error, /Node\.js.*更新客户端/u)
+    assert.equal(harness.dialogs.at(-1).detail, state.error)
+    assert.doesNotMatch(state.error, /private/u)
+    assert.match(harness.logs.join(''), /private npm output/u)
+    assert.equal(state.pendingVersion, undefined)
   })
 
   it('shows an explicit progress failure without exposing the worker error', async () => {
@@ -761,6 +813,22 @@ describe('native Harness update manager', () => {
     await harness.manager.dispose()
   })
 
+  it('preserves EBADENGINE across the real worker boundary and cleans the failed candidate', async () => {
+    const userData = mkdtempSync(join(tmpdir(), 'mengluo-engine-mismatch-'))
+    temporaryDirectories.push(userData)
+    const npmCliPath = join(userData, 'npm-cli.cjs')
+    writeFileSync(npmCliPath, "console.error('npm error code EBADENGINE')\nprocess.exitCode = 1\n")
+    await assert.rejects(runUpdateWorker({
+      executable: process.execPath,
+      workerPath: join(import.meta.dirname, '..', 'src', 'update-worker.mjs'),
+      userData,
+      release: { version: '0.3.0-rc.5', integrity: INTEGRITY },
+      npm: { nodePath: process.execPath, npmCliPath, nodeVersion: '24.19.0', verified: true },
+      downloadSource: 'official',
+    }), { npmCode: 'EBADENGINE' })
+    assert.deepEqual(readdirSync(join(userData, 'harness-runtimes')), [])
+  })
+
   it('runs preparation in a supervised child and contains cancellation', async () => {
     const workerPath = join(import.meta.dirname, 'fixtures', 'update-worker-fixture.mjs')
     const logs = []
@@ -867,7 +935,11 @@ function fixture(options = {}) {
       nodeLicensePath: 'bundled-runtime/node-runtime/LICENSE',
       nodeVersion: '24.19.0',
     },
-    installerNode: { nodePath: 'installer/node.exe', nodeVersion: '24.19.0', nodeLicensePath: 'installer/LICENSE' },
+    installerNode: {
+      nodePath: 'installer/node.exe',
+      nodeVersion: options.installerNodeVersion ?? '24.19.0',
+      nodeLicensePath: 'installer/LICENSE',
+    },
     onSetupRequested: options.onSetupRequested,
     onSetupProgress: options.onSetupProgress,
     getWindow: () => options.window,

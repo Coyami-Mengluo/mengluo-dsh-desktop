@@ -78,6 +78,7 @@ export const ENGLISH = Object.freeze({
   "Harness 后台在 {0} 秒内没有完成启动。": "The Harness backend did not start within {0} seconds.",
   "Harness 后台在启动时停止（{0}）。": "The Harness backend stopped during startup ({0}).",
   "Harness 后台已停止（{0}）。": "The Harness backend stopped ({0}).",
+  "此版本的 Harness 与内置 Node.js 不兼容。请更新客户端或选择其他 Harness 版本。": "This Harness version is incompatible with the bundled Node.js. Update the client or select another Harness version.",
   "Harness 安装或更新未完成，当前版本未被覆盖。可以重试或查看日志。": "Harness installation or update did not complete. The current version was not replaced. Retry or check the log.",
   "Harness 官网": "Harness website",
   "Harness 插件清单格式无效": "Invalid Harness plugin manifest",

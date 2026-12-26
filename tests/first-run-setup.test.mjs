@@ -255,6 +255,17 @@ describe('local first-run setup controller', () => {
     assert.deepEqual(f.installs, [])
     f.setup.dispose()
   })
+  it('explains an incompatible bundled engine without showing raw npm output', async () => {
+    const f = fixture({ install: async () => {
+      throw Object.assign(new Error('private npm output'), { npmCode: 'EBADENGINE' })
+    } })
+    await f.setup.show()
+    await f.action({ type: 'install', version: '1.0.0' })
+    assert.match(f.setup.state.detail, /Node\.js.*更新客户端/u)
+    assert.doesNotMatch(f.setup.state.detail, /private/u)
+    f.setup.dispose()
+  })
+
   it('keeps failure retryable and reports actual verification counters', async () => {
     let fail = true
     const f = fixture({ install: async release => {

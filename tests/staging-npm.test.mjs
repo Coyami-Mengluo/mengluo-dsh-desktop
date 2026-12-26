@@ -15,8 +15,8 @@ import {
 
 describe('shell npm updater staging', () => {
   it('pins the exact standard npm closure', () => {
-    assert.equal(EXPECTED_NPM_VERSION, '11.17.0')
-    assert.equal(EXPECTED_NPM_TREE_SHA256, 'BBBF12FD2C6664D1E86017C8AD42DB4F60495A0A074586CD452AA3602C6B3E56')
+    assert.equal(EXPECTED_NPM_VERSION, '11.21.3')
+    assert.equal(EXPECTED_NPM_TREE_SHA256, '187BAB573D4BA88EAFF72AC4C9331892FF91A1E6A22C057C8C69B9634308D69E')
   })
 
   it('rejects a changed critical npm CLI before execution', () => {
@@ -57,7 +57,7 @@ describe('shell npm updater staging', () => {
         appRoot,
         programFiles,
         runtimeNodePath,
-        verifyNode: () => 'v24.19.0',
+        verifyNode: () => 'v24.24.0',
         spawnSync: (nodePath, args) => {
           calls.push({ nodePath, args })
           return npmVersion()

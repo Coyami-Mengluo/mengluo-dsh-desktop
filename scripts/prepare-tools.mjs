@@ -4,13 +4,14 @@ import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import { removeTreeWithoutFollowingLinks } from '../src/safe-remove.mjs'
-import { resolveTrustedNodeExecutable, verifyNodeExecutable, verifyNodeLicense } from './staging-node.mjs'
+import { EXPECTED_NODE_VERSION, resolveTrustedNodeExecutable, verifyNodeExecutable, verifyNodeLicense } from './staging-node.mjs'
 import { resolveTrustedNpmRoot, verifyNpmTree } from './staging-npm.mjs'
 
 const APP_ROOT = resolve(import.meta.dirname, '..')
-const ARCHIVE = 'node-v24.19.0-win-x64.zip'
-const ARCHIVE_SHA256 = '57f71ab3652e797d84acddc79c81cc9ff1c6ddb2a1974cdb83f00fee9bff4c73'
-const ARCHIVE_URL = `https://nodejs.org/dist/v24.19.0/${ARCHIVE}`
+const DISTRIBUTION = `node-${EXPECTED_NODE_VERSION}-win-x64`
+const ARCHIVE = `${DISTRIBUTION}.zip`
+const ARCHIVE_SHA256 = '97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc'
+const ARCHIVE_URL = `https://nodejs.org/dist/${EXPECTED_NODE_VERSION}/${ARCHIVE}`
 
 function verifyTools(root) {
   const nodePath = resolveTrustedNodeExecutable(root)
@@ -51,16 +52,21 @@ export async function ensureBuildTools() {
     writeFileSync(archivePath, bytes)
     const extractionRoot = join(temporary, 'extracted')
     const powershell = join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
+    // Windows PowerShell 5.1 needs its own Archive module even under a PowerShell 7 parent.
+    const environment = { ...process.env, DSH_BUILD_ARCHIVE: archivePath, DSH_BUILD_EXTRACT: extractionRoot }
+    for (const key of Object.keys(environment)) {
+      if (key.toUpperCase() === 'PSMODULEPATH') delete environment[key]
+    }
     const result = spawnSync(powershell, ['-NoProfile', '-NonInteractive', '-Command',
       'Expand-Archive -LiteralPath $env:DSH_BUILD_ARCHIVE -DestinationPath $env:DSH_BUILD_EXTRACT -ErrorAction Stop'], {
-      env: { ...process.env, DSH_BUILD_ARCHIVE: archivePath, DSH_BUILD_EXTRACT: extractionRoot },
+      env: environment,
       windowsHide: true, encoding: 'utf8', timeout: 120_000,
     })
     if (result.error) throw result.error
     if (result.status !== 0) throw new Error(`Node extraction failed: ${result.stderr}`)
     const candidateRoot = join(temporary, 'candidate')
     mkdirSync(candidateRoot)
-    cpSync(join(extractionRoot, 'node-v24.19.0-win-x64'), join(candidateRoot, 'nodejs'), { recursive: true })
+    cpSync(join(extractionRoot, DISTRIBUTION), join(candidateRoot, 'nodejs'), { recursive: true })
     // The official Windows ZIP stores LICENSE as CRLF, while the pinned upstream
     // license fingerprint is LF. Canonicalize only the newly extracted build copy.
     const licensePath = join(candidateRoot, 'nodejs', 'LICENSE')

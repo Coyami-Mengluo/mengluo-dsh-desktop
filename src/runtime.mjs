@@ -53,8 +53,8 @@ export function resolveBundledNodePath(options) {
 
 /**
  * Resolve the shell-owned npm CLI used only to materialize official updates.
- * npm is immutable application tooling; Node comes from the selected verified
- * Harness runtime, or the installation-only executable before first setup.
+ * npm is fixed by the client. The installer uses the newer of the bundled
+ * Node and the selected Harness runtime's verified Node.
  * @param {{ isPackaged: boolean; resourcesPath: string; applicationRoot: string }} options paths supplied by Electron.
  * @returns {string} filesystem path visible to standalone Node.
  */

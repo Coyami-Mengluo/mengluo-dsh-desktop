@@ -1,6 +1,8 @@
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import {
+  compareSemver,
+  engineMismatchHint,
   isUpdateCheckDue,
   listDshReleases,
   NPM_REGISTRY_ORIGIN,
@@ -311,10 +313,14 @@ export class HarnessUpdateManager {
       }
       return
     }
-    const node = this.currentRuntime ?? this.installerNode
+    // Each installed Harness keeps its own Node. A shell update must also lift
+    // older slots past new engine requirements without rewriting their seals.
+    const useInstaller = this.currentRuntime === undefined || (this.installerNode !== undefined
+      && compareSemver(this.installerNode.nodeVersion, this.currentRuntime.nodeVersion) > 0)
+    const node = useInstaller ? this.installerNode : this.currentRuntime
     if (node === undefined) throw new Error('找不到客户端自带的 Node 安装组件，请重新安装客户端。')
     const npm = Object.freeze({
-      source: initial ? 'installer' : 'current-runtime',
+      source: useInstaller ? 'installer' : 'current-runtime',
       nodePath: node.nodePath,
       nodeVersion: node.nodeVersion,
       npmCliPath: this.npmCliPath,
@@ -369,7 +375,8 @@ export class HarnessUpdateManager {
       if (initial) return installed
       this.notifyReady(release)
     } catch (error) {
-      this.settingsError = 'Harness 安装或更新未完成，当前版本未被覆盖。可以重试或查看日志。'
+      const hint = engineMismatchHint(error)
+      this.settingsError = hint ?? 'Harness 安装或更新未完成，当前版本未被覆盖。可以重试或查看日志。'
       this.log(`update installation failed: ${String(error)}\n`)
       if (!this.disposed) this.reportProgress('fail', release.version)
       if (initial || stageOnly) throw error
@@ -378,7 +385,7 @@ export class HarnessUpdateManager {
           type: 'error',
           title: 'Harness 更新失败',
           message: `没有切换到 ${release.version}`,
-          detail: `${error instanceof Error ? error.message : String(error)}\n\n当前版本未被覆盖，可以继续使用。`,
+          detail: hint ?? `${error instanceof Error ? error.message : String(error)}\n\n当前版本未被覆盖，可以继续使用。`,
         })
       }
     } finally {
@@ -746,7 +753,10 @@ export function runUpdateWorker(options) {
         catch (error) { options.log?.(`[update worker] download-status callback failed: ${String(error)}\n`) }
       }
       if (message.type === 'complete') completed = true
-      if (message.type === 'failed' && typeof message.error === 'string') failure = new Error(message.error)
+      if (message.type === 'failed' && typeof message.error === 'string') {
+        failure = new Error(message.error)
+        if (message.npmCode === 'EBADENGINE') failure.npmCode = message.npmCode
+      }
     })
     child.once('error', error => { finish(rejectPromise, error) })
     child.once('close', (code, signal) => {

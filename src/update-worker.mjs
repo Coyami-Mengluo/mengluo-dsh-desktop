@@ -62,6 +62,7 @@ async function install(message) {
   } catch (error) {
     send({
       type: 'failed',
+      npmCode: error?.npmCode === 'EBADENGINE' ? 'EBADENGINE' : undefined,
       error: error instanceof Error ? error.stack ?? error.message : String(error),
     })
     disconnectAndExit(controller.signal.aborted ? 2 : 1)

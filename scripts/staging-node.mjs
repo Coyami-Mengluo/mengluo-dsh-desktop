@@ -13,18 +13,18 @@ import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { removeStagingTree } from './staging.mjs'
 
-/** Node version that passed the official npx directory-picker smoke. */
-export const EXPECTED_NODE_VERSION = 'v24.19.0'
+/** Pinned Windows x64 Node release used by the installer and new Harness runtimes. */
+export const EXPECTED_NODE_VERSION = 'v24.24.0'
 /** Byte length of the trusted Windows x64 Node executable. */
-export const EXPECTED_NODE_BYTES = 92_825_416
+export const EXPECTED_NODE_BYTES = 91_081_032
 /** SHA-256 of the trusted Windows x64 Node executable. */
-export const EXPECTED_NODE_SHA256 = '3602F2BB1A10F2CBAB4C36886218A33C1AB3DB87290E73B033C46C77147D0237'
-/** Byte length of the official Node v24.19.0 license file. */
-export const EXPECTED_NODE_LICENSE_BYTES = 157_606
-/** SHA-256 of the official Node v24.19.0 license file. */
-export const EXPECTED_NODE_LICENSE_SHA256 = '148EACF7863EF4329224A29398623077200A27194AA075569FAF4A0A85566CA5'
+export const EXPECTED_NODE_SHA256 = '48D1892809AC34D21AED7B21B3FBF6D6A4273B34A6637215E02F2D8FCEFCB38E'
+/** Byte length of the official Node v24.24.0 license file. */
+export const EXPECTED_NODE_LICENSE_BYTES = 157_609
+/** SHA-256 of the official Node v24.24.0 license file. */
+export const EXPECTED_NODE_LICENSE_SHA256 = '0D3371E921EA91519C5FB046F169EB2FB3AC3A9CEE53D06A7E87604425DC491B'
 /** Immutable upstream source used only when no verified local license exists. */
-export const NODE_LICENSE_URL = 'https://raw.githubusercontent.com/nodejs/node/v24.19.0/LICENSE'
+export const NODE_LICENSE_URL = `https://raw.githubusercontent.com/nodejs/node/${EXPECTED_NODE_VERSION}/LICENSE`
 
 const APP_ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 const NODE_LICENSE_NAMES = ['LICENSE', 'LICENSE.txt', 'LICENSE.md']
@@ -63,7 +63,7 @@ export function sha256File(path) {
 }
 
 /**
- * Require the exact Node executable proven by the official npx smoke.
+ * Require the exact Node executable from the pinned Windows release.
  * @param {string} executable Node executable to inspect and run.
  * @param {object} [options] injectable expectations for isolated tests.
  * @returns {string} exact validated version.

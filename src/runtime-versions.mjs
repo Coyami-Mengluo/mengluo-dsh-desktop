@@ -1,6 +1,6 @@
 import { lstat, readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { compareSemver, parseSemver } from './update-policy.mjs'
+import { compareSemver, engineMismatchHint, parseSemver } from './update-policy.mjs'
 import { managedRuntimeDirectory, markRuntimePending } from './runtime-store.mjs'
 import { runUpdateWorker } from './update-manager.mjs'
 
@@ -166,7 +166,7 @@ export class RuntimeVersionManager {
         }
       })
     } catch (error) {
-      this.error = '版本操作未完成。当前版本未被替换；请检查备份限制、版本兼容性或查看日志。'
+      this.error = engineMismatchHint(error) ?? '版本操作未完成。当前版本未被替换；请检查备份限制、版本兼容性或查看日志。'
       this.options.log(`runtime version operation failed: ${String(error)}\n`)
       this.setPhase('error')
       throw error

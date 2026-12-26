@@ -3,6 +3,13 @@
 export const DSH_PACKAGE_NAME = '@deepseek-ai/dsh'
 export const NPM_REGISTRY_ORIGIN = 'https://registry.npmjs.org'
 
+/** Keep npm logs and machine-specific paths out of compatibility prompts. */
+export function engineMismatchHint(error) {
+  return error?.npmCode === 'EBADENGINE'
+    ? '此版本的 Harness 与内置 Node.js 不兼容。请更新客户端或选择其他 Harness 版本。'
+    : undefined
+}
+
 export const UPDATE_INTERVAL_MS = Object.freeze({
   '6h': 6 * 60 * 60 * 1_000,
   '24h': 24 * 60 * 60 * 1_000,

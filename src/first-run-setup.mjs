@@ -1,4 +1,5 @@
 import { pathToFileURL } from 'node:url'
+import { engineMismatchHint } from './update-policy.mjs'
 import { UPDATE_PROGRESS_STAGE_DETAILS, normalizeUpdateFileProgress } from './update-progress-window.mjs'
 
 export const SETUP_IPC = Object.freeze({
@@ -91,7 +92,7 @@ export function createFirstRunSetup(options) {
       publish({ status: 'starting', detail: '安装和测试已完成，正在启动所选版本…', percent: undefined, files: undefined })
       await options.onInstalled(runtime)
     } catch (error) {
-      publish({ status: 'error', detail: `安装失败：${error.message ?? String(error)}\n可以重试或选择其他版本。已有配置、插件和会话不会被删除。` })
+      publish({ status: 'error', detail: engineMismatchHint(error) ?? `安装失败：${error.message ?? String(error)}\n可以重试或选择其他版本。已有配置、插件和会话不会被删除。` })
     }
   }
   const handleReady = event => {

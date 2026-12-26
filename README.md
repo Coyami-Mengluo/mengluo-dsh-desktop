@@ -108,7 +108,7 @@ Older versions may not understand newer data or plugins. A failed startup can fa
 
 ## Build from source
 
-Use **Windows x64 and Node.js 24.19.0**. No official Harness source checkout or pnpm workspace is needed.
+Use **Windows x64 and Node.js 24.24.0**. No official Harness source checkout or pnpm workspace is needed.
 
 ```powershell
 npm.cmd ci --ignore-scripts

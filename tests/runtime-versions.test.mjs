@@ -46,6 +46,20 @@ test('strict version IPC permits only fixed actions and exact versions', () => {
   assert.equal(validateSettingsAction({ type: 'harness-version-lock', locked: 'yes' }), false)
 })
 
+test('version management gives engine mismatch guidance and preserves selection', async () => {
+  const { manager, updater } = fixture()
+  await manager.refreshCatalog()
+  const previous = structuredClone(updater.state)
+  updater.prepareRelease = () => {
+    updater.installPromise = Promise.reject(Object.assign(new Error('private npm output'), { npmCode: 'EBADENGINE' }))
+    return true
+  }
+  await assert.rejects(manager.handleAction({ type: 'harness-version-install', version: '1.4.0' }))
+  assert.match(manager.getState().error, /Node\.js.*更新客户端/u)
+  assert.doesNotMatch(manager.getState().error, /private/u)
+  assert.deepEqual(updater.state, previous)
+})
+
 test('downgrade verifies offline, stops backend, backs up, pins then restarts', async () => {
   const { manager, updater, events } = fixture()
   await manager.handleAction({ type: 'harness-version-switch', version: '1.1.0' })

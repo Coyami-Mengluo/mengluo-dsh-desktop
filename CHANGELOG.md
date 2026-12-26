@@ -4,6 +4,14 @@ This log records client features, improvements, fixes and public releases. Inter
 
 本日志记录客户端新增功能、改进、修复和公开版本。0.5.3、0.5.4 为内部版本，不列为公开发布。
 
+## 0.5.12 — 2026-12-26
+
+- Fixed Harness 0.3 installation and updates on Windows. New installations use Node.js 24.24.0 and npm 11.21.3. Updates can use the newer client runtime while leaving previous versions intact.
+- Added a short compatibility message when npm rejects the Node.js version.
+
+- 修复 Windows 版首次安装或更新 Harness 0.3 时的 Node.js 版本不兼容问题。内置 Node.js 升至 24.24.0，npm 升至 11.21.3。旧版升级时自动选用较新的运行环境，并保留原版本供回退。
+- 遇到 Node.js 版本不兼容时，界面会提示更新客户端或选择其他 Harness 版本。
+
 ## 0.5.11 — 2026-09-27
 
 - Fixed Windows shutdown, restart and sign-out incorrectly marking a working Harness runtime as unusable and selecting an older version on the next launch. A stopped, already-ready backend no longer permanently quarantines its version; genuine initial-startup failures still retain fallback protection.

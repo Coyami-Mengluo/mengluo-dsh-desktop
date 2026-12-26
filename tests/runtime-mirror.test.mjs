@@ -107,7 +107,7 @@ describe('integrity-pinned mirror npm installation', () => {
   })
 
   it('never falls back to bypass integrity or supply-chain errors', async () => {
-    for (const code of ['EINTEGRITY', 'ELOCKVERIFY', 'E403', undefined]) {
+    for (const code of ['EINTEGRITY', 'ELOCKVERIFY', 'EBADENGINE', 'E403', undefined]) {
       const root = temporaryDirectory()
       let calls = 0
       await assert.rejects(installNpmRuntimeClosure(options(root, {

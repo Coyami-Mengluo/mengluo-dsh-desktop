@@ -40,6 +40,8 @@ export function verifyArtifacts() {
   assert.deepEqual(packaged.dependencies, manifest.dependencies)
   for (const file of ['src/main.mjs', 'src/release-config.mjs', 'src/shell-updater.mjs',
     'src/backend-readiness.mjs', 'src/registry-probe.mjs',
+    'src/update-manager.mjs', 'src/update-policy.mjs', 'src/update-worker.mjs',
+    'src/runtime.mjs', 'src/runtime-installer.mjs', 'src/runtime-versions.mjs', 'src/first-run-setup.mjs',
     'src/backend-failure-policy.mjs', 'src/desktop-tray.mjs',
     'src/plugin-manager.mjs', 'src/plugin-catalog.mjs', 'src/plugin-rate-limit.mjs', 'src/plugin-runtime.mjs',
     'src/plugin-snapshots.mjs',

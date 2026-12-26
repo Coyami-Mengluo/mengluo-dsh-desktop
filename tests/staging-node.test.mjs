@@ -20,15 +20,15 @@ const VALID_SIGNATURE = Object.freeze({
   thumbprint: 'A'.repeat(40),
   companyName: 'Node.js',
   productName: 'Node.js',
-  productVersion: '24.19.0',
-  fileVersion: '24.19.0',
+  productVersion: '24.24.0',
+  fileVersion: '24.24.0',
   originalFilename: 'node.exe',
 })
 
 describe('standalone Node staging', () => {
-  it('pins the exact Node executable proven by the official npx run', () => {
-    assert.equal(EXPECTED_NODE_VERSION, 'v24.19.0')
-    assert.equal(EXPECTED_NODE_SHA256, '3602F2BB1A10F2CBAB4C36886218A33C1AB3DB87290E73B033C46C77147D0237')
+  it('pins the exact Windows Node executable for Harness installation', () => {
+    assert.equal(EXPECTED_NODE_VERSION, 'v24.24.0')
+    assert.equal(EXPECTED_NODE_SHA256, '48D1892809AC34D21AED7B21B3FBF6D6A4273B34A6637215E02F2D8FCEFCB38E')
   })
 
   it('rejects a different executable version even when its fingerprint matches', () => {
@@ -44,19 +44,19 @@ describe('standalone Node staging', () => {
           spawnSync: () => ({ status: 0, stdout: 'v24.18.0\n' }),
           inspectSignature: () => VALID_SIGNATURE,
         })
-      }, /version mismatch: expected v24\.19\.0, received v24\.18\.0/u)
+      }, /version mismatch: expected v24\.24\.0, received v24\.18\.0/u)
     } finally {
       rmSync(temporary, { recursive: true, force: true })
     }
   })
 
   it('requires a valid OpenJS Authenticode signer and matching PE metadata', () => {
-    assert.doesNotThrow(() => { verifyOfficialNodeSignature(VALID_SIGNATURE, 'v24.19.0') })
+    assert.doesNotThrow(() => { verifyOfficialNodeSignature(VALID_SIGNATURE, 'v24.24.0') })
     assert.throws(() => {
-      verifyOfficialNodeSignature({ ...VALID_SIGNATURE, status: 'HashMismatch' }, 'v24.19.0')
+      verifyOfficialNodeSignature({ ...VALID_SIGNATURE, status: 'HashMismatch' }, 'v24.24.0')
     }, /signature is not valid/u)
     assert.throws(() => {
-      verifyOfficialNodeSignature({ ...VALID_SIGNATURE, subject: 'CN=Unknown Publisher' }, 'v24.19.0')
+      verifyOfficialNodeSignature({ ...VALID_SIGNATURE, subject: 'CN=Unknown Publisher' }, 'v24.24.0')
     }, /signer is not OpenJS Foundation/u)
   })
 
@@ -85,12 +85,12 @@ describe('standalone Node staging', () => {
         expectedSha256: digest(sourceBytes),
         expectedLicenseBytes: licenseBytes.length,
         expectedLicenseSha256: digest(licenseBytes),
-        spawnSync: () => ({ status: 0, stdout: 'v24.19.0\n' }),
+        spawnSync: () => ({ status: 0, stdout: 'v24.24.0\n' }),
         inspectSignature: () => VALID_SIGNATURE,
         fetch: async () => new Response(licenseBytes),
       })
       assert.equal(staged.targetRoot, targetRoot)
-      assert.equal(staged.licenseSource, 'https://raw.githubusercontent.com/nodejs/node/v24.19.0/LICENSE')
+      assert.equal(staged.licenseSource, 'https://raw.githubusercontent.com/nodejs/node/v24.24.0/LICENSE')
       assert.deepEqual(readFileSync(join(targetRoot, 'node.exe')), sourceBytes)
       assert.deepEqual(readFileSync(join(targetRoot, 'LICENSE')), licenseBytes)
       assert.equal(existsSync(join(targetRoot, 'stale.txt')), false)
@@ -103,7 +103,7 @@ describe('standalone Node staging', () => {
         expectedSha256: digest(sourceBytes),
         expectedLicenseBytes: licenseBytes.length,
         expectedLicenseSha256: digest(licenseBytes),
-        spawnSync: () => ({ status: 0, stdout: 'v24.19.0\n' }),
+        spawnSync: () => ({ status: 0, stdout: 'v24.24.0\n' }),
         inspectSignature: () => VALID_SIGNATURE,
         fetch: async () => { throw new Error('idempotent staging must reuse its verified license') },
       })

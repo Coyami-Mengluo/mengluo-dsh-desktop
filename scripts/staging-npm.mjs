@@ -7,18 +7,18 @@ import { removeStagingTree } from './staging.mjs'
 import { resolveTrustedNodeExecutable, verifyNodeExecutable } from './staging-node.mjs'
 
 /** Exact npm version shipped as the shell's single updater toolchain. */
-export const EXPECTED_NPM_VERSION = '11.17.0'
+export const EXPECTED_NPM_VERSION = '11.21.3'
 /** Deterministic SHA-256 of npm from the checksum-pinned official Node Windows ZIP.
  * Unlike an MSI installation this does not include the machine-added global npmrc. */
-export const EXPECTED_NPM_TREE_SHA256 = 'BBBF12FD2C6664D1E86017C8AD42DB4F60495A0A074586CD452AA3602C6B3E56'
+export const EXPECTED_NPM_TREE_SHA256 = '187BAB573D4BA88EAFF72AC4C9331892FF91A1E6A22C057C8C69B9634308D69E'
 /** Number of regular files in the trusted npm tree. */
-export const EXPECTED_NPM_FILES = 1_921
+export const EXPECTED_NPM_FILES = 1_927
 /** Aggregate bytes of regular files in the trusted npm tree. */
-export const EXPECTED_NPM_BYTES = 12_404_730
+export const EXPECTED_NPM_BYTES = 12_616_650
 
 const APP_ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 const CRITICAL_FILES = Object.freeze({
-  'package.json': '40C49AEC1EF9A0CD1EDB50B900D678705319FAF9E3117F5336960BA7B3619E47',
+  'package.json': '819F5DE0CC756364EBAD206AE2209530F3479516273DEDD79FBF63CBA1ACDE1A',
   'bin/npm-cli.js': '3CE7CBA6F5128DD5F54C98B6A5036B0F850496878CC2E21044B675FE3C594E3E',
   LICENSE: 'AF1573A67C9D9051FBF8A9C123A22B7F51EC58CB6A588B4C23BEAD776DD046AB',
 })
